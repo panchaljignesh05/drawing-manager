@@ -447,6 +447,56 @@
       padding: 10px 16px; border-radius: 9px;
       font-size: 0.86rem; font-weight: 600; z-index: 100; display: none; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
     }
+
+    /* Print Styling: Clean single-page fit for drawing image / embedded PDF */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      #wallpaperLayer,
+      #wallpaperOverlay,
+      header,
+      .container,
+      .toast,
+      #viewerTitle,
+      #viewerMeta,
+      #imgControls,
+      #viewerModal .modal > div:last-child {
+        display: none !important;
+      }
+      body,
+      .modal-backdrop.open,
+      .modal,
+      .viewer-stage {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .viewer-stage img,
+      .viewer-stage iframe {
+        max-width: 100% !important;
+        max-height: 265mm !important;
+        width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
+        transform: none !important;
+        page-break-inside: avoid;
+      }
+      .viewer-stage iframe {
+        height: 265mm !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -644,10 +694,11 @@
       <div class="viewer-stage" id="viewerBody"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; margin-top:12px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-wa btn-sm" id="shareWaBtn">WhatsApp Share</button>
+          <button type="button" class="btn-wa btn-sm" id="shareWaBtn">WhatsApp Share</button>
+          <button type="button" class="btn-outline btn-sm" id="printDrawingBtn">🖨️ Print</button>
           <a id="downloadDrawingLink" class="btn btn-primary btn-sm" download>Download</a>
         </div>
-        <button class="btn-outline btn-sm" data-close="viewerModal">Close</button>
+        <button type="button" class="btn-outline btn-sm" data-close="viewerModal">Close</button>
       </div>
     </div>
   </div>
@@ -1375,6 +1426,11 @@
       dl.href = d.dataUrl;
       dl.download = d.fileName || `${d.title}.pdf`;
       openModal("viewerModal");
+    };
+
+    document.getElementById("printDrawingBtn").onclick = () => {
+      if (!currentViewingDrawing) return;
+      window.print();
     };
 
     document.getElementById("btnInstallApp").onclick = async () => {
