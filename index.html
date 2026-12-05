@@ -331,6 +331,20 @@
     .btn-sm { padding: 5px 9px; font-size: 0.74rem; line-height: 1.2; border-radius: 6px; white-space: nowrap; }
 
     .container { max-width: 980px; margin: 12px auto; padding: 0 14px 68px; }
+    .update-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.22);
+    }
     .toolbar-row {
       display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
     }
@@ -578,6 +592,14 @@
   </header>
 
   <div class="container">
+    <div id="updateAlertBanner" class="update-banner">
+      <div style="min-width:0; flex:1;">
+        <div id="updateAlertTitle" style="font-size:0.84rem; font-weight:800;">🔄 Navu Update Available Che!</div>
+        <div id="updateAlertNote" style="font-size:0.76rem; opacity:0.92; margin-top:2px;"></div>
+      </div>
+      <button type="button" class="btn-primary btn-sm" id="btnApplyAppUpdate">Update Now</button>
+    </div>
+
     <div class="toolbar-row">
       <div class="search-wrap">
         <input type="text" id="searchInput" class="search-box" placeholder="Search company or drawing..." />
@@ -867,6 +889,9 @@
       appId: "1:521058748048:web:b19c2dc5f4d9b235c07a15"
     };
 
+    const APP_VERSION = "v34";
+    const UPDATE_NOTE = "Capture & Convert ma Auto Crop, Live Crop, Filter, Left-to-Right Scroll ane Single-Page Print add karyu che.";
+
     const DB_NAME = "SGW_DrawingManager_DB";
     const DB_VERSION = 2;
     const BACKUP_META_KEY = "SGW_Last_Backup_Date";
@@ -895,6 +920,8 @@
     let rotationDeg = 0;
     let ignoringPop = false;
     let deferredInstallPrompt = null;
+    let pendingServiceWorker = null;
+    let isApplyingUpdate = false;
 
     // Converter state
     const convPages = [];
@@ -912,6 +939,26 @@
       e.preventDefault();
       deferredInstallPrompt = e;
     });
+
+    function showUpdateBanner(worker) {
+      pendingServiceWorker = worker || null;
+      const banner = document.getElementById("updateAlertBanner");
+      const titleEl = document.getElementById("updateAlertTitle");
+      const noteEl = document.getElementById("updateAlertNote");
+      if (titleEl) titleEl.textContent = `🔄 Navu Update Available Che (${APP_VERSION})`;
+      if (noteEl) noteEl.textContent = UPDATE_NOTE;
+      if (banner) banner.style.display = "flex";
+    }
+
+    document.getElementById("btnApplyAppUpdate").onclick = () => {
+      if (isApplyingUpdate) return;
+      isApplyingUpdate = true;
+      if (pendingServiceWorker) {
+        pendingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+      } else {
+        location.reload();
+      }
+    };
 
     function isFirebaseReady() {
       return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
@@ -2475,13 +2522,17 @@
       if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
       const appUrl = location.href.split("#")[0];
       const swCode = `
-        const CACHE_NAME = "sgw-offline-cache-v33";
+        const CACHE_NAME = "sgw-offline-cache-${APP_VERSION}";
         const APP_URL = ${JSON.stringify(appUrl)};
         self.addEventListener("install", (event) => {
           event.waitUntil(
             caches.open(CACHE_NAME).then((cache) => cache.addAll([APP_URL]).catch(() => {}))
           );
-          self.skipWaiting();
+        });
+        self.addEventListener("message", (event) => {
+          if (event.data && event.data.type === "SKIP_WAITING") {
+            self.skipWaiting();
+          }
         });
         self.addEventListener("activate", (event) => {
           event.waitUntil(
@@ -2510,7 +2561,28 @@
       `;
       const blob = new Blob([swCode], { type: "application/javascript" });
       const swUrl = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (isApplyingUpdate) {
+          location.reload();
+        }
+      });
+
+      navigator.serviceWorker.register(swUrl).then((reg) => {
+        reg.update().catch(() => {});
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showUpdateBanner(reg.waiting);
+        }
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              showUpdateBanner(installing);
+            }
+          });
+        });
+      }).catch(() => {});
     }
 
     history.replaceState({ view: "home" }, "");
