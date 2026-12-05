@@ -332,9 +332,9 @@
 
     .container { max-width: 980px; margin: 12px auto; padding: 0 14px 68px; }
     .toolbar-row {
-      display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
+      display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;
     }
-    .search-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+    .search-wrap { position: relative; flex: 1 1 180px; min-width: 0; }
     .search-box {
       width: 100%; height: 36px; padding: 6px 30px 6px 11px; border-radius: 9px;
       border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.84rem;
@@ -352,6 +352,15 @@
       height: 36px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-size: 0.78rem; font-weight: 600;
       flex-shrink: 0; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .btn-home-capture {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .filter-summary {
       font-size: 0.74rem; color: var(--muted); margin-bottom: 10px; display: none;
@@ -451,7 +460,23 @@
       font-size: 0.86rem; font-weight: 600; z-index: 100; display: none; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
     }
 
-    /* Converter Modal Styling */
+    /* Converter & Demo Guide Styling */
+    .conv-top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .conv-demo-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      line-height: 1.45;
+    }
+    .conv-demo-box.open { display: block; }
+    .conv-demo-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .conv-demo-box li { margin-bottom: 4px; }
     .conv-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
     .conv-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
@@ -561,6 +586,7 @@
         <input type="text" id="searchInput" class="search-box" placeholder="Search company or drawing..." />
         <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear">✕</button>
       </div>
+      <button type="button" class="btn-primary btn-home-capture" id="btnHomeCapture" title="Capture photos or files and convert to PDF/JPG/JPEG">📷 Capture &amp; PDF</button>
       <select id="sortSelect" class="sort-select" title="Sort By">
         <option value="newest">Newest First</option>
         <option value="oldest">Oldest First</option>
@@ -581,8 +607,20 @@
   <!-- Direct Capture & File Converter Modal -->
   <div class="modal-backdrop" id="converterModal">
     <div class="modal">
-      <h3>📷 Direct Capture &amp; JPG / JPEG / PDF Converter</h3>
-      <p class="meta">Camera thi photo pado ya JPG, JPEG, PNG, PDF file select karo — badha ne PDF, JPEG, ya JPG ma convert karo.</p>
+      <div class="conv-top-bar">
+        <h3 style="margin:0;">📷 Direct Capture &amp; File Converter</h3>
+        <button type="button" class="btn-outline btn-sm" id="toggleDemoGuideBtn">ℹ️ Demo Guide</button>
+      </div>
+      <p class="meta" style="margin-top:6px;">Camera se sidha photo lein ya JPG, JPEG, PDF file chunein — kisi bhi kaam ke liye PDF, JPEG, ya JPG banayein.</p>
+
+      <div class="conv-demo-box" id="convDemoBox">
+        <b>Kaise Use Karein (3 Aasaan Steps):</b>
+        <ul>
+          <li><b>1. Photo ya File Lein:</b> <b>Capture Camera</b> se photo khinchein (ek se zyada photo bhi le sakte hain) ya <b>Choose JPG / JPEG / PDF</b> se file chunein.</li>
+          <li><b>2. Format &amp; Naam Chunein:</b> Dropdown se <b>PDF (.pdf)</b>, <b>JPEG (.jpeg)</b>, ya <b>JPG (.jpg)</b> select karein aur file ka naam likhein.</li>
+          <li><b>3. Download / Share / Save:</b> Phone mein file ke liye <b>Convert &amp; Download</b>, WhatsApp/baki app ke liye <b>Share</b>, ya khuli hui company mein rakhne ke liye <b>Save to Company</b> dabayein.</li>
+        </ul>
+      </div>
 
       <div class="conv-row">
         <button type="button" class="btn-primary btn-sm" id="openCamBtn">📸 Capture Camera</button>
@@ -1365,7 +1403,7 @@
         ));
         updateFilterSummary(filtered.length, filtered.length === 1 ? "company" : "companies");
         if (!filtered.length) {
-          area.innerHTML = `<div class="empty">No companies found. Tap <b>"⋮ → + Add Company"</b> above to create a folder.</div>`;
+          area.innerHTML = `<div class="empty">No companies found. Tap <b>"⋮ → + Add Company"</b> above to create a folder, or use <b>"📷 Capture &amp; PDF"</b> for instant conversion.</div>`;
           return;
         }
         area.innerHTML = `<div class="grid">${filtered.map(c => {
@@ -1519,7 +1557,7 @@
     };
 
     // =========================================================================
-    // Converter Logic
+    // Converter & Demo Guide Logic
     // =========================================================================
     function setConvStatus(msg) {
       document.getElementById("convStatusText").textContent = msg;
@@ -1588,6 +1626,11 @@
       openModal("converterModal");
     }
 
+    document.getElementById("toggleDemoGuideBtn").onclick = () => {
+      document.getElementById("convDemoBox").classList.toggle("open");
+    };
+
+    document.getElementById("btnHomeCapture").onclick = openConverterModal;
     document.getElementById("btnOpenConverter").onclick = openConverterModal;
     document.getElementById("btnQuickConvert").onclick = openConverterModal;
 
@@ -2229,7 +2272,7 @@
       if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
       const appUrl = location.href.split("#")[0];
       const swCode = `
-        const CACHE_NAME = "sgw-offline-cache-v30";
+        const CACHE_NAME = "sgw-offline-cache-v31";
         const APP_URL = ${JSON.stringify(appUrl)};
         self.addEventListener("install", (event) => {
           event.waitUntil(
