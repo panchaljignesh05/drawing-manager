@@ -10,6 +10,9 @@
   <link rel="manifest" href="manifest.json" />
   <title>DRAWING FILE</title>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
     :root {
       --bg: #f1f5f9;
@@ -149,15 +152,15 @@
       z-index: 1;
     }
     header {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 65%, transparent), color-mix(in srgb, var(--primary-dark) 75%, transparent));
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 88%, transparent), color-mix(in srgb, var(--primary-dark) 92%, transparent));
       color: #ffffff;
       padding: 12px 14px 4px;
-      min-height: 156px;
+      min-height: 144px;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 4px 16px rgba(2, 6, 23, 0.28);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       overflow: hidden;
       display: flex;
       align-items: stretch;
@@ -165,12 +168,12 @@
     header::before {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: 8px 12px;
       background-image: var(--header-bg-logo, none);
       background-repeat: no-repeat;
       background-position: center center;
-      background-size: cover;
-      opacity: 0.92;
+      background-size: contain;
+      opacity: 0.34;
       mix-blend-mode: normal;
       pointer-events: none;
       z-index: 0;
@@ -179,7 +182,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(2, 6, 23, 0.10) 0%, rgba(2, 6, 23, 0.18) 55%, rgba(2, 6, 23, 0.58) 100%);
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.12) 0%, rgba(2, 6, 23, 0.24) 60%, rgba(2, 6, 23, 0.48) 100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -187,14 +190,14 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      min-height: 138px;
+      min-height: 126px;
       max-width: 980px;
       margin: 0 auto;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 4px;
+      padding-bottom: 2px;
     }
     .brand {
       display: flex;
@@ -210,8 +213,8 @@
     }
     .logo-img {
       width: 44px; height: 44px; border-radius: 11px;
-      object-fit: cover; background: #ffffff; padding: 0; flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      object-fit: contain; background: #ffffff; padding: 3px; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
     .brand h1 {
       margin: 0;
@@ -220,7 +223,7 @@
       letter-spacing: 0.35px;
       color: #ffffff;
       line-height: 1.2;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -228,10 +231,10 @@
     .account-sub {
       font-size: 0.65rem;
       color: #f8fafc;
-      opacity: 0.95;
+      opacity: 0.9;
       margin-top: 2px;
       letter-spacing: 0.1px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -257,16 +260,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(2, 6, 23, 0.55);
+      background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
     }
     .more-dropdown {
       position: fixed;
       top: 56px;
       right: 14px;
-      width: 245px;
+      width: 255px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
@@ -402,7 +405,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 15px; width: 100%; max-width: 640px;
+      border-radius: 15px; width: 100%; max-width: 680px;
       max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36);
     }
     .modal h3 { margin: 0 0 10px; color: var(--text); font-size: 1.08rem; font-weight: 700; }
@@ -419,8 +422,8 @@
       margin-bottom: 12px;
     }
     .brand-preview-img {
-      width: 52px; height: 52px; object-fit: cover; border-radius: 8px;
-      background: #ffffff; border: 1px solid #e2e8f0; padding: 0; flex-shrink: 0;
+      width: 52px; height: 52px; object-fit: contain; border-radius: 8px;
+      background: #ffffff; border: 1px solid #e2e8f0; padding: 3px; flex-shrink: 0;
     }
     .wallpaper-preview-box {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -447,6 +450,21 @@
       padding: 10px 16px; border-radius: 9px;
       font-size: 0.86rem; font-weight: 600; z-index: 100; display: none; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
     }
+
+    /* Converter Modal Styling */
+    .conv-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .conv-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .conv-item {
+      background: var(--card-subtle); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .conv-item img { width: 100%; height: 100px; object-fit: cover; border-radius: 7px; background: #fff; }
+    .conv-name { font-size: 0.72rem; color: var(--muted); word-break: break-all; }
+    .conv-status { font-size: 0.8rem; color: var(--accent); font-weight: 600; margin-top: 10px; min-height: 18px; }
+    video#camVideo { width: 100%; max-height: 250px; border-radius: 10px; background: #000; }
 
     /* Print Styling: Clean single-page fit for drawing image / embedded PDF */
     @page {
@@ -524,6 +542,7 @@
         <div class="more-dropdown" id="moreDropdown" role="menu">
           <div class="more-stats-box" id="headerStats" title="Companies / Drawings / Storage / Backup">📁 0 • 📄 0 • 0.0 MB</div>
           <button type="button" class="more-item-btn more-item-primary" id="btnAddCompany">+ Add Company</button>
+          <button type="button" class="more-item-btn more-item-primary" id="btnOpenConverter">📷 Capture &amp; Convert</button>
           <button type="button" class="more-item-btn" id="btnGoogleAuth">🔑 Gmail Account</button>
           <button type="button" class="more-item-btn" id="btnInstallApp">📲 Install App</button>
           <button type="button" class="more-item-btn" id="btnShareApp">📤 Share App</button>
@@ -551,11 +570,57 @@
     <div id="filterSummary" class="filter-summary"></div>
 
     <div id="breadcrumb" class="breadcrumb" style="display:none">
-      <button class="btn-outline btn-sm" id="btnBack">← All Companies</button>
+      <button type="button" class="btn-outline btn-sm" id="btnBack">← All Companies</button>
       <span id="currentCompanyLabel" style="font-weight:700;"></span>
-      <button class="btn-primary btn-sm" id="btnAddDrawing" style="margin-left:auto;">+ Add Drawing</button>
+      <button type="button" class="btn-outline btn-sm" id="btnQuickConvert">📷 Convert</button>
+      <button type="button" class="btn-primary btn-sm" id="btnAddDrawing" style="margin-left:auto;">+ Add Drawing</button>
     </div>
     <div id="contentArea"></div>
+  </div>
+
+  <!-- Direct Capture & File Converter Modal -->
+  <div class="modal-backdrop" id="converterModal">
+    <div class="modal">
+      <h3>📷 Direct Capture &amp; JPG / JPEG / PDF Converter</h3>
+      <p class="meta">Camera thi photo pado ya JPG, JPEG, PNG, PDF file select karo — badha ne PDF, JPEG, ya JPG ma convert karo.</p>
+
+      <div class="conv-row">
+        <button type="button" class="btn-primary btn-sm" id="openCamBtn">📸 Capture Camera</button>
+        <label class="btn btn-outline btn-sm" for="convFilePicker">📁 Choose JPG / JPEG / PDF</label>
+        <input type="file" id="convFilePicker" accept="image/jpeg,image/jpg,image/png,image/webp,application/pdf,.jpg,.jpeg,.pdf" multiple style="display:none" />
+        <button type="button" class="btn-danger btn-sm" id="convClearBtn">Clear</button>
+      </div>
+
+      <div id="cameraBox" style="display:none; margin-top:10px;">
+        <video id="camVideo" autoplay playsinline></video>
+        <div class="conv-row">
+          <button type="button" class="btn-primary btn-sm" id="snapBtn">✅ Take Photo</button>
+          <button type="button" class="btn-outline btn-sm" id="closeCamBtn">Close Camera</button>
+        </div>
+      </div>
+
+      <div class="conv-row">
+        <select id="convOutFormat" style="padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--card-subtle); color:var(--text); font-size:0.82rem; font-weight:600;">
+          <option value="pdf">PDF (.pdf)</option>
+          <option value="image/jpeg">JPEG (.jpeg)</option>
+          <option value="image/jpg">JPG (.jpg)</option>
+        </select>
+        <input type="text" id="convOutName" value="Converted_Drawing" placeholder="File name" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--card-subtle); color:var(--text); font-size:0.84rem; flex:1; min-width:140px;" />
+      </div>
+
+      <div class="conv-row">
+        <button type="button" class="btn-primary btn-sm" id="convDownloadBtn">⚡ Convert &amp; Download</button>
+        <button type="button" class="btn-wa btn-sm" id="convShareBtn">📤 Share</button>
+        <button type="button" class="btn-outline btn-sm" id="convSaveToFolderBtn">📁 Save to Company</button>
+      </div>
+
+      <div class="conv-status" id="convStatusText"></div>
+      <div class="conv-grid" id="convGrid"></div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn-outline btn-sm" data-close="converterModal">Close</button>
+      </div>
+    </div>
   </div>
 
   <!-- Gmail / Auto Cloud Account Modal -->
@@ -724,6 +789,14 @@
       deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // =========================================================================
+    // Firebase Web App config keys
+    // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCYrqAz3z1EdmomJ_f-WtorwLvrdVZV-ok",
       authDomain: "drawing-manager-5fac3.firebaseapp.com",
@@ -761,6 +834,11 @@
     let rotationDeg = 0;
     let ignoringPop = false;
     let deferredInstallPrompt = null;
+
+    // Converter state
+    const convPages = [];
+    let camStream = null;
+    let lastConverted = null; // { file, dataUrl, fileName, fileType }
 
     let firebaseAuth = null;
     let firebaseDb = null;
@@ -937,18 +1015,28 @@
       }
     }
 
+    function stopConverterCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById("cameraBox").style.display = "none";
+    }
+
     function openModal(modalId) {
       document.getElementById(modalId).classList.add("open");
       history.pushState({ view: "modal", modalId }, "");
     }
 
     function closeModalUI(modalId) {
+      if (modalId === "converterModal") stopConverterCamera();
       document.getElementById(modalId).classList.remove("open");
     }
 
     function closeModalWithHistory(modalId) {
       const el = document.getElementById(modalId);
       if (!el.classList.contains("open")) return;
+      if (modalId === "converterModal") stopConverterCamera();
       el.classList.remove("open");
       if (history.state && history.state.view === "modal" && history.state.modalId === modalId) {
         ignoringPop = true;
@@ -979,7 +1067,7 @@
         return;
       }
       closeMoreMenu();
-      const openModals = ["viewerModal", "drawingModal", "companyModal", "brandModal", "accountModal"].filter(id =>
+      const openModals = ["viewerModal", "drawingModal", "companyModal", "brandModal", "accountModal", "converterModal"].filter(id =>
         document.getElementById(id).classList.contains("open")
       );
       if (openModals.length) {
@@ -1238,7 +1326,7 @@
       } else if (mode === "oldest") {
         copy.sort((a, b) => String(a.createdAt || a.id).localeCompare(String(b.createdAt || b.id)));
       } else {
-        copy.sort((a, b) => String(b.createdAt || b.id).localeCompare(String(a.createdAt || a.id)));
+        copy.sort((a, b) => String(b.createdAt || b.id).localeCompare(String(a.createdAt || b.id)));
       }
       return copy;
     }
@@ -1428,6 +1516,279 @@
     document.getElementById("printDrawingBtn").onclick = () => {
       if (!currentViewingDrawing) return;
       window.print();
+    };
+
+    // =========================================================================
+    // Converter Logic
+    // =========================================================================
+    function setConvStatus(msg) {
+      document.getElementById("convStatusText").textContent = msg;
+    }
+
+    function renderConvGrid() {
+      const grid = document.getElementById("convGrid");
+      grid.innerHTML = convPages.map((p, idx) => `
+        <div class="conv-item">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" />
+          <div class="conv-name">${idx + 1}. ${escapeHtml(p.name)}</div>
+          <button type="button" class="btn-outline btn-sm" onclick="removeConvPage(${idx})">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeConvPage = (idx) => {
+      convPages.splice(idx, 1);
+      renderConvGrid();
+      setConvStatus(`${convPages.length} page/image ready.`);
+    };
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function pdfFileToImages(file) {
+      if (!window.pdfjsLib) {
+        throw new Error("PDF engine not loaded");
+      }
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      for (let pNum = 1; pNum <= pdf.numPages; pNum++) {
+        const page = await pdf.getPage(pNum);
+        const viewport = page.getViewport({ scale: 1.8 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        convPages.push({
+          name: `${file.name} (P${pNum})`,
+          dataUrl: canvas.toDataURL("image/jpeg", 0.92)
+        });
+      }
+    }
+
+    function openConverterModal() {
+      closeMoreMenu();
+      setConvStatus(convPages.length ? `${convPages.length} item(s) ready.` : "Photo capture karo ya JPG/JPEG/PDF select karo.");
+      renderConvGrid();
+      openModal("converterModal");
+    }
+
+    document.getElementById("btnOpenConverter").onclick = openConverterModal;
+    document.getElementById("btnQuickConvert").onclick = openConverterModal;
+
+    document.getElementById("convFilePicker").onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      setConvStatus("Loading files...");
+      try {
+        for (const f of files) {
+          if (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) {
+            await pdfFileToImages(f);
+          } else {
+            const dataUrl = await readFileAsDataUrl(f);
+            convPages.push({ name: f.name, dataUrl });
+          }
+        }
+        renderConvGrid();
+        setConvStatus(`${convPages.length} page/image ready.`);
+      } catch (_) {
+        setConvStatus("File load karva ma issue aavi.");
+      }
+      e.target.value = "";
+    };
+
+    document.getElementById("openCamBtn").onclick = async () => {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        document.getElementById("camVideo").srcObject = camStream;
+        document.getElementById("cameraBox").style.display = "block";
+        setConvStatus("Camera ready.");
+      } catch (_) {
+        setConvStatus("Direct camera access na male toh 'Choose JPG / JPEG / PDF' thi phone camera photo select karo.");
+      }
+    };
+
+    document.getElementById("closeCamBtn").onclick = stopConverterCamera;
+
+    document.getElementById("snapBtn").onclick = () => {
+      const video = document.getElementById("camVideo");
+      if (!video.videoWidth) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      convPages.push({
+        name: `Capture_${new Date().toLocaleTimeString().replace(/[:\s]/g, "_")}.jpg`,
+        dataUrl: canvas.toDataURL("image/jpeg", 0.92)
+      });
+      renderConvGrid();
+      setConvStatus(`Photo captured! Total ${convPages.length} item(s).`);
+    };
+
+    document.getElementById("convClearBtn").onclick = () => {
+      convPages.length = 0;
+      lastConverted = null;
+      renderConvGrid();
+      setConvStatus("Cleared.");
+    };
+
+    function loadHtmlImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function buildConvertedResult() {
+      if (!convPages.length) {
+        setConvStatus("Pehla photo capture ya file select karo.");
+        return null;
+      }
+      const format = document.getElementById("convOutFormat").value;
+      const baseName = (document.getElementById("convOutName").value || "Converted_Drawing").trim();
+
+      if (format === "pdf") {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error("PDF generator not loaded");
+        }
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+
+        for (let i = 0; i < convPages.length; i++) {
+          if (i > 0) pdf.addPage();
+          const img = await loadHtmlImage(convPages[i].dataUrl);
+          const maxW = pageW - margin * 2;
+          const maxH = pageH - margin * 2;
+          const ratio = Math.min(maxW / img.width, maxH / img.height);
+          const w = img.width * ratio;
+          const h = img.height * ratio;
+          const x = (pageW - w) / 2;
+          const y = (pageH - h) / 2;
+          pdf.addImage(convPages[i].dataUrl, "JPEG", x, y, w, h);
+        }
+
+        const blob = pdf.output("blob");
+        const fileName = `${baseName}.pdf`;
+        const fileType = "application/pdf";
+        const dataUrl = await blobToDataUrl(blob);
+        const file = new File([blob], fileName, { type: fileType });
+        return { file, dataUrl, fileName, fileType };
+      } else {
+        const imgs = await Promise.all(convPages.map(p => loadHtmlImage(p.dataUrl)));
+        const width = Math.max(...imgs.map(im => im.width));
+        const totalHeight = imgs.reduce((sum, im) => sum + im.height, 0);
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = totalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, totalHeight);
+
+        let y = 0;
+        for (const im of imgs) {
+          const x = Math.round((width - im.width) / 2);
+          ctx.drawImage(im, x, y);
+          y += im.height;
+        }
+
+        const ext = format === "image/jpg" ? "jpg" : "jpeg";
+        const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
+        const fileName = `${baseName}.${ext}`;
+        const fileType = "image/jpeg";
+        const dataUrl = await blobToDataUrl(blob);
+        const file = new File([blob], fileName, { type: fileType });
+        return { file, dataUrl, fileName, fileType };
+      }
+    }
+
+    document.getElementById("convDownloadBtn").onclick = async () => {
+      try {
+        setConvStatus("Converting...");
+        const res = await buildConvertedResult();
+        if (!res) return;
+        lastConverted = res;
+        const url = URL.createObjectURL(res.file);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = res.fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setConvStatus(`Converted & downloaded: ${res.fileName}`);
+        showToast(`Saved ${res.fileName}`);
+      } catch (_) {
+        setConvStatus("Conversion ma error aavi.");
+      }
+    };
+
+    document.getElementById("convShareBtn").onclick = async () => {
+      try {
+        const res = lastConverted || (await buildConvertedResult());
+        if (!res) return;
+        lastConverted = res;
+        if (navigator.canShare && navigator.canShare({ files: [res.file] })) {
+          await navigator.share({ files: [res.file], title: res.fileName });
+        } else {
+          setConvStatus("Direct share available nathi; Convert & Download dabavi share karo.");
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          setConvStatus("Share karva ma issue aavi.");
+        }
+      }
+    };
+
+    document.getElementById("convSaveToFolderBtn").onclick = async () => {
+      if (!selectedCompanyId) {
+        return showToast("Pehla koi Company folder open karo");
+      }
+      try {
+        setConvStatus("Saving to company...");
+        const res = lastConverted || (await buildConvertedResult());
+        if (!res) return;
+        lastConverted = res;
+        const baseName = (document.getElementById("convOutName").value || "Converted_Drawing").trim();
+        const newRecord = {
+          id: "drg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+          companyId: selectedCompanyId,
+          title: baseName,
+          rev: "Rev 0",
+          fileName: res.fileName,
+          fileType: res.fileType,
+          dataUrl: res.dataUrl,
+          date: new Date().toLocaleDateString("en-GB"),
+          createdAt: new Date().toISOString()
+        };
+        await txPut("drawings", newRecord);
+        await saveDrawingToCloud(newRecord);
+        await refreshLocalUI();
+        setConvStatus(`Saved "${baseName}" in current company!`);
+        showToast("Saved to company folder");
+      } catch (_) {
+        setConvStatus("Folder ma save karva ma issue aavi.");
+      }
     };
 
     document.getElementById("btnInstallApp").onclick = async () => {
@@ -1733,15 +2094,6 @@
       }
     };
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
-    }
-
     document.getElementById("saveDrawingBtn").onclick = async () => {
       const title = document.getElementById("drawingTitleInput").value.trim();
       const rev = document.getElementById("drawingRevInput").value;
@@ -1877,7 +2229,7 @@
       if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
       const appUrl = location.href.split("#")[0];
       const swCode = `
-        const CACHE_NAME = "sgw-offline-cache-v29";
+        const CACHE_NAME = "sgw-offline-cache-v30";
         const APP_URL = ${JSON.stringify(appUrl)};
         self.addEventListener("install", (event) => {
           event.waitUntil(
